@@ -69,7 +69,7 @@ export default function ComparePage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-950">
@@ -147,11 +147,11 @@ export default function ComparePage() {
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-950 text-white">
-                      <th className="w-48 px-5 py-4 text-xs font-bold uppercase tracking-wider text-blue-300">
+                      <th className="w-36 px-4 py-3 text-xs font-bold uppercase tracking-wider text-blue-300 sm:w-48 sm:px-5 sm:py-4">
                         Parameter
                       </th>
                       {result.matrix.columns.map((col) => (
-                        <th key={col.paper_id} className="min-w-[240px] px-5 py-4">
+                        <th key={col.paper_id} className="min-w-[200px] px-4 py-3 sm:min-w-[240px] sm:px-5 sm:py-4">
                           <div className="text-xs font-extrabold leading-snug text-white">
                             {col.title}
                           </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BookOpen, ExternalLink, FileText, Layers, Sparkles, X } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, getApiUrl } from "@/lib/api";
 import type { Citation } from "@/lib/types";
 
 interface CitationDrawerProps {
@@ -48,29 +48,29 @@ export default function CitationDrawer({ citation, onClose }: CitationDrawerProp
 
   if (!citation) return null;
 
-  const pdfUrl = `/api/papers/${citation.paper_id}/file#page=${activePage}`;
+  const pdfUrl = getApiUrl(`/api/papers/${citation.paper_id}/file#page=${activePage}`);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-xs">
       <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-200 bg-gradient-to-r from-slate-900 via-blue-950 to-violet-950 px-6 py-5 text-white">
-          <div className="pr-4">
-            <div className="mb-1.5 flex items-center gap-2">
+        <div className="flex items-start justify-between border-b border-slate-200 bg-gradient-to-r from-slate-900 via-blue-950 to-violet-950 px-4 py-4 text-white sm:px-6 sm:py-5">
+          <div className="min-w-0 pr-3">
+            <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-blue-500/25 px-2.5 py-0.5 text-xs font-semibold text-blue-200 ring-1 ring-blue-400/30">
                 Citation [{citation.index}]
               </span>
-              <span className="text-xs text-slate-300">
+              <span className="truncate text-xs text-slate-300">
                 Page {citation.page_number} · {citation.section_heading}
               </span>
             </div>
-            <h3 className="text-base font-bold leading-snug text-white">
+            <h3 className="text-sm font-bold leading-snug text-white sm:text-base">
               {citation.paper_title}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
             aria-label="Close citation drawer"
           >
             <X className="h-5 w-5" />
@@ -78,7 +78,7 @@ export default function CitationDrawer({ citation, onClose }: CitationDrawerProp
         </div>
 
         {/* Retrieval provenance telemetry */}
-        <div className="grid grid-cols-4 gap-2 border-b border-slate-200 bg-slate-50 px-6 py-3">
+        <div className="grid grid-cols-2 gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:grid-cols-4 sm:px-6">
           <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Dense Score
@@ -114,7 +114,7 @@ export default function CitationDrawer({ citation, onClose }: CitationDrawerProp
         </div>
 
         {/* Tabs + Page switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 px-4 py-3 sm:px-6">
           <div className="flex rounded-lg bg-slate-100 p-1">
             <button
               onClick={() => setViewMode("evidence")}
@@ -170,7 +170,7 @@ export default function CitationDrawer({ citation, onClose }: CitationDrawerProp
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {viewMode === "evidence" ? (
             <div className="space-y-5">
               <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4">

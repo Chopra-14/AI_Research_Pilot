@@ -3,7 +3,7 @@ services:
     name: researchpilot-backend
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
@@ -15,13 +15,9 @@ services:
           name: researchpilot-db
           property: connectionString
       - key: QDRANT_MODE
-        value: remote
-      - key: QDRANT_URL
-        sync: false
-      - key: QDRANT_API_KEY
-        sync: false
+        value: local
       - key: GEMINI_API_KEY
-        sync: false
+        value: ""
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS

@@ -36,7 +36,7 @@ export default function GapExplorerPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-0.5 text-[11px] font-bold text-violet-700">

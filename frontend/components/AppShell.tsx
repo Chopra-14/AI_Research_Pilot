@@ -176,7 +176,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--bg-canvas)]">
+    <div className="flex h-[100dvh] overflow-hidden bg-[var(--bg-canvas)]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-68 shrink-0 lg:block">
         <SidebarContent />
@@ -185,32 +185,38 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Sidebar */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-950/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 w-72">
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 h-full w-72 max-w-[85vw]">
             <SidebarContent />
           </div>
         </div>
       )}
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md lg:hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:hidden">
           <button
             onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
             className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-extrabold text-slate-900">ResearchPilot AI</span>
+          <Link href="/dashboard" className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-violet-600 text-white">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <span className="text-sm font-extrabold text-slate-900">ResearchPilot AI</span>
+          </Link>
           <Link
             href="/research-chat"
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+            className="rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 px-3 py-1.5 text-xs font-semibold text-white"
           >
             Chat
           </Link>
         </header>
 
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="flex-1 overflow-x-hidden overflow-y-auto">{children}</main>
       </div>
     </div>
   );

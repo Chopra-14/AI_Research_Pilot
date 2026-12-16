@@ -1,34 +1,25 @@
-# Cloud Deployment Guide — ResearchPilot AI
+# Cloud Deployment Guide — ResearchPilot AI (Vercel + Render Only)
 
-ResearchPilot AI separates its Next.js frontend (Vercel) from its FastAPI RAG backend (Render), backed by **PostgreSQL** and **Qdrant Cloud**.
-
----
-
-## 1. Provision Qdrant Cloud (Vector Database)
-1. Create a free cluster at [cloud.qdrant.io](https://cloud.qdrant.io).
-2. Copy the cluster endpoint (`QDRANT_URL`, e.g. `https://xxxx.aws.cloud.qdrant.io:6333`) and API key (`QDRANT_API_KEY`).
+You can deploy **ResearchPilot AI** using **only Vercel and Render** on their free tiers—no external Qdrant Cloud account required.
 
 ---
 
-## 2. Deploy Backend on Render (FastAPI + Managed PostgreSQL)
-A Blueprint is included at [`render.yaml`](../render.yaml) along with [`backend/Dockerfile`](../backend/Dockerfile).
+## 1. Deploy Backend on Render (FastAPI + Managed PostgreSQL + Local Qdrant)
+A Blueprint is included at [`render.yaml`](../render.yaml). It uses `plan: free` and `QDRANT_MODE=local`, and automatically rehydrates Qdrant vectors from PostgreSQL if the container restarts.
 
-1. Connect your GitHub repository to **Render** as a Blueprint (`render.yaml`).
-2. Render automatically provisions:
-   - `researchpilot-db` (Managed PostgreSQL) and injects `DATABASE_URL`
-   - `researchpilot-backend` (FastAPI web service)
-3. Set the remaining secrets in Render Dashboard → Environment:
-   - `QDRANT_MODE=remote`
-   - `QDRANT_URL=<your-qdrant-cloud-url>`
-   - `QDRANT_API_KEY=<your-qdrant-api-key>`
-   - `GEMINI_API_KEY=<your-gemini-key>`
-   - `CORS_ORIGINS=https://<your-frontend>.vercel.app`
-4. Note: Render's `postgres://` URLs should use `postgresql+psycopg://` if SQLAlchemy requires the explicit driver (or set `DATABASE_URL` accordingly).
+1. Push your repo to GitHub.
+2. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** and select your repo.
+3. Render creates `researchpilot-backend` + `researchpilot-db` (PostgreSQL).
+4. *(Optional)* Add `GEMINI_API_KEY` in Render → Environment (or leave blank for Grounded Extractive mode).
+5. Copy your live backend URL (e.g. `https://researchpilot-backend.onrender.com`).
+
+*(Optional)* If you later want persistent remote vector storage, create a free cluster on [cloud.qdrant.io](https://cloud.qdrant.io) and set `QDRANT_MODE=remote`, `QDRANT_URL`, and `QDRANT_API_KEY` in Render.
 
 ---
 
-## 3. Deploy Frontend on Vercel (Next.js)
-1. Import the repository in **Vercel** and set **Root Directory** to `frontend`.
-2. Add Environment Variable:
-   - `NEXT_PUBLIC_API_URL=https://<your-render-backend>.onrender.com`
-3. Deploy — Next.js rewrites `/api/*` and direct upload/SSE calls automatically route to your Render backend.
+## 2. Deploy Frontend on Vercel (Next.js)
+1. Go to [vercel.com/new](https://vercel.com/new) and import the same GitHub repo.
+2. Set **Root Directory** to `frontend`.
+3. Add Environment Variable:
+   - `NEXT_PUBLIC_API_URL` = `https://researchpilot-backend.onrender.com`
+4. Click **Deploy**, then copy your Vercel URL (e.g. `https://researchpilot-ai.vercel.app`) into `CORS_ORIGINS` on Render.

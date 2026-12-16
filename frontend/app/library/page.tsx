@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { api } from "@/lib/api";
+import { api, getApiUrl } from "@/lib/api";
 import type { Paper, Project } from "@/lib/types";
 
 export default function LibraryPage() {
@@ -124,7 +124,7 @@ export default function LibraryPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-950">Research Library</h1>
@@ -267,7 +267,7 @@ export default function LibraryPage() {
                       <Sparkles className="h-3.5 w-3.5 text-blue-300" /> Inspect Chunks
                     </button>
                     <a
-                      href={`/api/papers/${paper.id}/file`}
+                      href={getApiUrl(`/api/papers/${paper.id}/file`)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"

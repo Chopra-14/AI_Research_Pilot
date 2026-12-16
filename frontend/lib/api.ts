@@ -1,4 +1,16 @@
-const API_BASE = "";
+export function getApiBase(): string {
+  const raw = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  if (!raw) return "";
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return withScheme.replace(/\/+$/, "");
+}
+
+export function getApiUrl(path: string): string {
+  const base = getApiBase();
+  return base ? `${base}${path}` : path;
+}
+
+const API_BASE = getApiBase();
 
 export interface AuthUser {
   id: string;
@@ -118,9 +130,9 @@ export const api = {
     // does not truncate bodies (>10MB) or time out on multi-page PDF parsing.
     let uploadUrl = "/api/papers/upload";
     if (typeof window !== "undefined") {
-      const envUrl = process.env.NEXT_PUBLIC_API_URL;
-      if (envUrl) {
-        uploadUrl = `${envUrl.replace(/\/$/, "")}/api/papers/upload`;
+      const base = getApiBase();
+      if (base) {
+        uploadUrl = `${base}/api/papers/upload`;
       } else if (
         window.location.hostname === "localhost" ||
         window.location.hostname === "127.0.0.1"

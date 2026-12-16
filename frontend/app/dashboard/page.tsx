@@ -96,9 +96,9 @@ export default function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Hero Greeting */}
-        <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-950 via-blue-950 to-violet-950 p-7 text-white shadow-lg sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-950 via-blue-950 to-violet-950 p-5 text-white shadow-lg sm:mb-8 sm:flex-row sm:items-center sm:p-7">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-blue-200">
               <Sparkles className="h-3.5 w-3.5" /> Your Research Workspace

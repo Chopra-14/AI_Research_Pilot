@@ -10,16 +10,18 @@ import {
   Layers,
   Loader2,
   MessageSquarePlus,
+  PanelLeft,
   Send,
   Sparkles,
   Square,
   Trash2,
   User,
+  X,
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import CitationDrawer from "@/components/CitationDrawer";
 import MarkdownView from "@/components/MarkdownView";
-import { api } from "@/lib/api";
+import { api, getApiUrl } from "@/lib/api";
 import type { ChatMessage, ChatSession, Citation, Paper } from "@/lib/types";
 
 const STARTER_PROMPTS = [
@@ -38,6 +40,7 @@ export default function ResearchChatPage() {
 
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -140,9 +143,9 @@ export default function ResearchChatPage() {
     try {
       let streamUrl = `/api/chat/sessions/${activeSession.id}/stream`;
       if (typeof window !== "undefined") {
-        const envUrl = process.env.NEXT_PUBLIC_API_URL;
-        if (envUrl) {
-          streamUrl = `${envUrl.replace(/\/$/, "")}/api/chat/sessions/${activeSession.id}/stream`;
+        const directUrl = getApiUrl(`/api/chat/sessions/${activeSession.id}/stream`);
+        if (directUrl !== streamUrl) {
+          streamUrl = directUrl;
         } else if (
           window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1"
@@ -242,123 +245,165 @@ export default function ResearchChatPage() {
 
   const messages = activeSession?.messages || [];
 
+  const ControlPanel = () => (
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex items-center gap-2 border-b border-slate-100 p-4">
+        <button
+          onClick={() => {
+            handleNewSession();
+            setMobilePanelOpen(false);
+          }}
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
+        >
+          <MessageSquarePlus className="h-4 w-4" /> New Research Chat
+        </button>
+        <button
+          onClick={() => setMobilePanelOpen(false)}
+          className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+          aria-label="Close sessions panel"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Sessions */}
+      <div className="max-h-56 overflow-y-auto border-b border-slate-100 p-3">
+        <div className="mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Chat Sessions
+        </div>
+        <div className="space-y-1">
+          {sessions.map((s) => (
+            <div
+              key={s.id}
+              onClick={() => {
+                selectSession(s.id);
+                setMobilePanelOpen(false);
+              }}
+              className={`group flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                activeSession?.id === s.id
+                  ? "bg-blue-50 text-blue-800"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <span className="truncate pr-2">{s.title}</span>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteSession(s.id);
+                }}
+                className="opacity-100 transition lg:opacity-0 lg:group-hover:opacity-100 hover:text-rose-600"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Document Scope Selector */}
+      <div className="flex-1 overflow-y-auto p-3">
+        <div className="mb-2 flex items-center justify-between px-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Paper Scope ({scopedPaperIds.length === 0 ? "All" : scopedPaperIds.length})
+          </span>
+          {scopedPaperIds.length > 0 && (
+            <button
+              onClick={() => setScopedPaperIds([])}
+              className="text-[11px] font-bold text-blue-600 hover:underline"
+            >
+              Select All
+            </button>
+          )}
+        </div>
+        {papers.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+            No papers uploaded yet.{" "}
+            <Link href="/library" className="font-bold text-blue-600 underline">
+              Add PDFs
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            {papers.map((p) => {
+              const selected = scopedPaperIds.includes(p.id);
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => togglePaperScope(p.id)}
+                  className={`flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
+                    selected
+                      ? "border-blue-300 bg-blue-50/70 text-slate-900"
+                      : "border-slate-100 bg-slate-50/50 text-slate-600 hover:border-slate-200"
+                  }`}
+                >
+                  {selected ? (
+                    <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
+                  ) : (
+                    <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="line-clamp-2 font-semibold leading-snug">{p.title}</div>
+                    <div className="mt-0.5 text-[10px] text-slate-400">
+                      {p.year || "PDF"} · {p.page_count} pages
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <AppShell>
       <div className="flex h-full flex-col lg:flex-row">
-        {/* Left Control Panel: Sessions + Document Scope */}
-        <div className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-80 lg:border-r lg:border-b-0">
-          <div className="border-b border-slate-100 p-4">
-            <button
-              onClick={handleNewSession}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95"
-            >
-              <MessageSquarePlus className="h-4 w-4" /> New Research Chat
-            </button>
-          </div>
+        {/* Desktop Control Panel */}
+        <aside className="hidden w-80 shrink-0 border-r border-slate-200 lg:block">
+          <ControlPanel />
+        </aside>
 
-          {/* Sessions */}
-          <div className="max-h-56 overflow-y-auto border-b border-slate-100 p-3">
-            <div className="mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Chat Sessions
-            </div>
-            <div className="space-y-1">
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  onClick={() => selectSession(s.id)}
-                  className={`group flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                    activeSession?.id === s.id
-                      ? "bg-blue-50 text-blue-800"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <span className="truncate pr-2">{s.title}</span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteSession(s.id);
-                    }}
-                    className="opacity-0 transition group-hover:opacity-100 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
+        {/* Mobile Sessions & Scope Drawer */}
+        {mobilePanelOpen && (
+          <div className="fixed inset-0 z-40 flex lg:hidden">
+            <div
+              className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+              onClick={() => setMobilePanelOpen(false)}
+            />
+            <div className="relative z-10 h-full w-80 max-w-[85vw] shadow-2xl">
+              <ControlPanel />
             </div>
           </div>
-
-          {/* Document Scope Selector */}
-          <div className="flex-1 overflow-y-auto p-3">
-            <div className="mb-2 flex items-center justify-between px-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Paper Scope ({scopedPaperIds.length === 0 ? "All" : scopedPaperIds.length})
-              </span>
-              {scopedPaperIds.length > 0 && (
-                <button
-                  onClick={() => setScopedPaperIds([])}
-                  className="text-[11px] font-bold text-blue-600 hover:underline"
-                >
-                  Select All
-                </button>
-              )}
-            </div>
-            {papers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                No papers uploaded yet.{" "}
-                <Link href="/library" className="font-bold text-blue-600 underline">
-                  Add PDFs
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                {papers.map((p) => {
-                  const selected = scopedPaperIds.includes(p.id);
-                  return (
-                    <button
-                      key={p.id}
-                      onClick={() => togglePaperScope(p.id)}
-                      className={`flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
-                        selected
-                          ? "border-blue-300 bg-blue-50/70 text-slate-900"
-                          : "border-slate-100 bg-slate-50/50 text-slate-600 hover:border-slate-200"
-                      }`}
-                    >
-                      {selected ? (
-                        <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
-                      ) : (
-                        <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                      )}
-                      <div className="min-w-0">
-                        <div className="line-clamp-2 font-semibold leading-snug">{p.title}</div>
-                        <div className="mt-0.5 text-[10px] text-slate-400">
-                          {p.year || "PDF"} · {p.page_count} pages
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        )}
 
         {/* Main Chat Area */}
-        <div className="flex flex-1 flex-col overflow-hidden bg-[var(--bg-canvas)]">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-canvas)]">
           {/* Chat Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-3.5">
-            <div>
-              <h1 className="text-base font-extrabold text-slate-950">
-                {activeSession?.title || "AI Research Chatbot"}
-              </h1>
-              <p className="text-xs text-slate-500">
+          <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobilePanelOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 lg:hidden"
+                >
+                  <PanelLeft className="h-3.5 w-3.5 text-blue-600" />
+                  Sessions & Scope ({scopedPaperIds.length === 0 ? "All" : scopedPaperIds.length})
+                </button>
+                <h1 className="truncate text-sm font-extrabold text-slate-950 sm:text-base">
+                  {activeSession?.title || "AI Research Chatbot"}
+                </h1>
+              </div>
+              <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
                 Grounded multi-document Q&A with conversational query rewriting & verifiable page citations
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value as typeof mode)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 outline-none"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none sm:flex-none sm:px-3"
               >
                 <option value="hybrid_rerank">Hybrid + RRF + Reranking</option>
                 <option value="hybrid">Hybrid Search (Dense + BM25)</option>
@@ -366,24 +411,25 @@ export default function ResearchChatPage() {
               </select>
               {activeSession && (
                 <a
-                  href={`/api/chat/sessions/${activeSession.id}/export`}
+                  href={getApiUrl(`/api/chat/sessions/${activeSession.id}/export`)}
                   download={`${activeSession.title.replace(/\s+/g, "_")}.md`}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
-                  <Download className="h-3.5 w-3.5" /> Export MD
+                  <Download className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Export MD</span>
                 </a>
               )}
             </div>
           </div>
 
           {error && (
-            <div className="mx-6 mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+            <div className="mx-4 mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800 sm:mx-6 sm:mt-4">
               {error}
             </div>
           )}
 
           {/* Messages */}
-          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+          <div className="flex-1 space-y-5 overflow-y-auto px-3.5 py-4 sm:space-y-6 sm:px-6 sm:py-6">
             {messages.length === 0 ? (
               <div className="mx-auto max-w-2xl py-10 text-center">
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-500/20">
@@ -412,15 +458,15 @@ export default function ResearchChatPage() {
               messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`flex gap-3.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                  className={`flex gap-2.5 sm:gap-3.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-xs">
+                    <div className="mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-xs sm:flex">
                       <Bot className="h-4 w-4" />
                     </div>
                   )}
                   <div
-                    className={`max-w-3xl rounded-2xl px-5 py-4 ${
+                    className={`min-w-0 max-w-[92%] break-words rounded-2xl px-4 py-3 sm:max-w-3xl sm:px-5 sm:py-4 ${
                       msg.role === "user"
                         ? "bg-slate-950 text-white shadow-sm"
                         : "border border-slate-200/90 bg-white shadow-xs"
@@ -517,7 +563,7 @@ export default function ResearchChatPage() {
                     )}
                   </div>
                   {msg.role === "user" && (
-                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700">
+                    <div className="mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700 sm:flex">
                       <User className="h-4 w-4" />
                     </div>
                   )}
@@ -533,28 +579,28 @@ export default function ResearchChatPage() {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="border-t border-slate-200 bg-white px-6 py-4"
+            className="border-t border-slate-200 bg-white px-3.5 py-3 sm:px-6 sm:py-4"
           >
-            <div className="mx-auto flex max-w-4xl items-center gap-3">
+            <div className="mx-auto flex max-w-4xl items-center gap-2 sm:gap-3">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
                   papers.length === 0
-                    ? "Upload papers or load sample Crop Disease papers in Library first..."
-                    : "Ask anything about your papers (or a follow-up question)..."
+                    ? "Upload papers in Library first..."
+                    : "Ask anything about your papers..."
                 }
                 disabled={streaming}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white sm:px-4 sm:py-3"
               />
               <button
                 type="submit"
                 disabled={streaming || !input.trim() || papers.length === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50 sm:px-5 sm:py-3"
               >
                 {streaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                Send
+                <span className="hidden sm:inline">Send</span>
               </button>
             </div>
           </form>

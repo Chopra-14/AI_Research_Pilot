@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.api import analysis, auth, chat, evaluation, papers, projects, settings_api
 from app.config import settings
-from app.database.db import get_db, init_db
+from app.database.db import SessionLocal, get_db, init_db
 from app.database.models import (
     ChatMessage,
+    Chunk,
     ComparisonRecord,
     GapAnalysis,
     LiteratureReview,
@@ -22,10 +23,45 @@ from app.retrieval.reranker import get_reranker
 from app.retrieval.vector_store import get_vector_store
 
 
+def _rehydrate_qdrant_if_empty():
+    store = get_vector_store()
+    if store.count() > 0:
+        return
+    db = SessionLocal()
+    try:
+        rows = db.query(Chunk, Paper).join(Paper, Chunk.paper_id == Paper.id).all()
+        if not rows:
+            return
+        embedder = get_embedder()
+        texts = [f"{c.contextual_header}\n{c.content}" for c, _ in rows]
+        vectors = embedder.embed_texts(texts, is_query=False)
+        items = [
+            {
+                "id": c.id,
+                "vector": vec,
+                "payload": {
+                    "paper_id": p.id,
+                    "paper_title": p.title,
+                    "paper_year": p.year,
+                    "authors": p.authors or [],
+                    "chunk_index": c.chunk_index,
+                    "page_number": c.page_number,
+                    "section_heading": c.section_heading,
+                    "content": c.content,
+                    "contextual_header": c.contextual_header,
+                },
+            }
+            for (c, p), vec in zip(rows, vectors)
+        ]
+        store.upsert_chunks(items)
+    finally:
+        db.close()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    get_vector_store()
+    _rehydrate_qdrant_if_empty()
     yield
 
 

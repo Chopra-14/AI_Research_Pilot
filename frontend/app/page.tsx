@@ -64,12 +64,12 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#f6f8fc] text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 shadow-md shadow-blue-500/20">
-              <Sparkles className="h-5 w-5 text-white" />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 shadow-md shadow-blue-500/20 sm:h-9 sm:w-9">
+              <Sparkles className="h-4 w-4 text-white sm:h-5 sm:w-5" />
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-slate-950">
+            <span className="text-base font-extrabold tracking-tight text-slate-950 sm:text-lg">
               ResearchPilot <span className="text-blue-600">AI</span>
             </span>
           </div>
@@ -90,24 +90,26 @@ export default function LandingPage() {
               Evaluation
             </Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/login"
-              className="rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3.5 sm:text-sm"
             >
               Sign In
             </Link>
             <Link
               href="/research-chat"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+              className="hidden rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-50 sm:inline-flex"
             >
               Open Chatbot
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:opacity-95"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition hover:opacity-95 sm:px-4 sm:text-sm"
             >
-              Launch Workspace <ArrowRight className="h-4 w-4" />
+              <span className="sm:hidden">Launch</span>
+              <span className="hidden sm:inline">Launch Workspace</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
           </div>
         </div>
@@ -115,13 +117,13 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-white via-[#f8faff] to-[#f1f5fe]">
-        <div className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-4 py-1.5 text-xs font-bold text-blue-700">
-              <Zap className="h-3.5 w-3.5 text-violet-600" />
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3.5 py-1.5 text-[11px] font-bold text-blue-700 sm:px-4 sm:text-xs">
+              <Zap className="h-3.5 w-3.5 shrink-0 text-violet-600" />
               Hybrid Qdrant + BM25 + RRF + Cross-Encoder Reranking
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
               Multi-Document{" "}
               <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
                 Research Intelligence
